@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive AI/ML Ops Roadmap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Focus -->
+    <!-- Application Structure Plan: A tab-based SPA to separate the three disciplines (MLOps, AIOps, LLMOps). Within each tab, a timeline-style phase selector (Phase 1, 2, 3) allows users to progressively explore the content. This structure was chosen to prevent overwhelming users with too much text at once, providing a clear, hierarchical path through the dense information. A dynamic bar chart visualizes the time commitment for each discipline, offering an immediate summary. -->
+    <!-- Visualization & Content Choices: 1. Report Info: Overall Roadmap Structure -> Goal: Organize -> Viz: Tabbed Navigation & Phase Filters -> Interaction: Click to show/hide content -> Justification: Breaks down a large document into a manageable, interactive flow. -> Method: HTML/JS DOM Manipulation. 2. Report Info: Time estimates per phase (e.g., 1-2 months) -> Goal: Compare/Inform -> Viz: Horizontal Bar Chart -> Interaction: Chart updates when main tab changes. -> Justification: Provides a quick, quantitative overview of the learning journey for each discipline. -> Library: Chart.js. 3. Report Info: Skills, tools, concepts lists -> Goal: Inform -> Viz: Content Cards -> Interaction: N/A, static display per phase -> Justification: Organizes detailed text content into clear, thematic blocks. -> Method: HTML/Tailwind CSS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #383838;
+        }
+        .tab-active {
+            background-color: #A59481;
+            color: #FFFFFF;
+        }
+        .tab-inactive {
+            background-color: #EFEAE4;
+            color: #5E503F;
+        }
+        .phase-btn-active {
+            background-color: #5E503F;
+            color: #FFFFFF;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .phase-btn-inactive {
+            background-color: #D6CFC7;
+            color: #5E503F;
+        }
+        .content-card {
+            background-color: #FFFFFF;
+            border: 1px solid #EFEAE4;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .content-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 tracking-tight">The Ultimate Ops Roadmap</h1>
+            <p class="mt-3 text-lg text-gray-600 max-w-3xl mx-auto">An interactive guide to mastering MLOps, AIOps, and LLMOps. Select a discipline below to begin your journey.</p>
+        </header>
+
+        <nav class="flex justify-center mb-8 bg-[#EFEAE4] rounded-full p-1.5 shadow-inner max-w-md mx-auto">
+            <button data-tab="mlops" class="tab-btn w-1/3 py-2 px-4 rounded-full text-sm sm:text-base font-semibold transition-colors duration-300">MLOps</button>
+            <button data-tab="aiops" class="tab-btn w-1/3 py-2 px-4 rounded-full text-sm sm:text-base font-semibold transition-colors duration-300">AIOps</button>
+            <button data-tab="llmops" class="tab-btn w-1/3 py-2 px-4 rounded-full text-sm sm:text-base font-semibold transition-colors duration-300">LLMOps</button>
+        </nav>
+
+        <main id="content-area">
+        </main>
+
+    </div>
+
+    <script>
+        const roadmapData = {
+            mlops: {
+                title: "MLOps: Machine Learning Operations",
+                description: "MLOps applies DevOps principles to machine learning workflows. The goal is to automate and streamline the end-to-end machine learning lifecycle, from data preparation to model deployment and monitoring.",
+                timeline: {
+                    labels: ["Phase 1: Foundations", "Phase 2: Core Practices", "Phase 3: Advanced"],
+                    minMonths: [1, 3, 3],
+                    maxMonths: [2, 4, 6] 
+                },
+                phases: [
+                    {
+                        phase: 1,
+                        title: "Foundations (1-2 Months)",
+                        content: [
+                            { title: "Core Skills", items: ["Python (Pandas, NumPy)", "Git & Version Control", "Docker for reproducible environments", "Command Line (Linux/Unix)"] },
+                            { title: "Machine Learning Concepts", items: ["Supervised vs. Unsupervised vs. Reinforcement", "Model evaluation metrics (Accuracy, Precision, Recall, RMSE)", "Feature engineering and data preprocessing"] },
+                            { title: "Intro to MLOps Principles", items: ["Automation & Reproducibility", "CI/CD for Machine Learning", "Monitoring in ML", "Understanding the 'Why' behind MLOps"] }
+                        ]
+                    },
+                    {
+                        phase: 2,
+                        title: "Core MLOps Practices & Tooling (3-4 Months)",
+                        content: [
+                            { title: "Experiment Tracking", concept: "Logging all experiment details for reproducibility.", tools: "MLflow, Weights & Biases" },
+                            { title: "Data & Feature Management", concept: "Versioning datasets and centralizing features.", tools: "DVC, Feast" },
+                            { title: "ML Pipeline Orchestration", concept: "Automating the end-to-end ML workflow.", tools: "Kubeflow Pipelines, Apache Airflow, TFX" },
+                            { title: "Model Serving & Deployment", concept: "Packaging and deploying models as scalable APIs.", tools: "Flask/FastAPI, Docker, Kubernetes, Seldon Core, KServe" }
+                        ]
+                    },
+                    {
+                        phase: 3,
+                        title: "Advanced MLOps & Specialization (3+ Months)",
+                        content: [
+                            { title: "Model Monitoring", concept: "Tracking deployed models for performance degradation and data drift.", tools: "Prometheus, Grafana, Evidently AI, Arize AI" },
+                            { title: "Responsible AI", concept: "Ensuring models are fair, transparent, and explainable.", tools: "SHAP, LIME" },
+                            { title: "Cloud MLOps Platforms", concept: "Gaining hands-on experience with a major cloud MLOps suite.", platforms: "AWS SageMaker, Google Cloud Vertex AI, Azure Machine Learning" }
+                        ]
+                    }
+                ]
+            },
+            aiops: {
+                title: "AIOps: AI for IT Operations",
+                description: "AIOps leverages AI and machine learning to automate and enhance IT operations. It focuses on analyzing operational data (logs, metrics, traces) to predict, detect, and resolve issues proactively.",
+                timeline: {
+                    labels: ["Phase 1: Foundations", "Phase 2: Core Techniques", "Phase 3: Platforms"],
+                    minMonths: [1, 3, 3],
+                    maxMonths: [2, 4, 5]
+                },
+                phases: [
+                    {
+                        phase: 1,
+                        title: "Foundations (1-2 Months)",
+                        content: [
+                            { title: "Core Skills", items: ["Strong IT Operations understanding (ITSM, monitoring, logging)", "Python or Bash scripting", "Fundamentals of Networking and System Administration"] },
+                            { title: "Core AIOps Concepts", items: ["The Three Pillars of Observability: Logs, Metrics, Traces", "Understanding how AI/ML applies to operational data"] }
+                        ]
+                    },
+                    {
+                        phase: 2,
+                        title: "Core AIOps Techniques (3-4 Months)",
+                        content: [
+                            { title: "Anomaly Detection", concept: "Automatically identifying unusual patterns in time-series data.", techniques: "Statistical methods (ARIMA), ML (Isolation Forest, Autoencoders)", tools: "Elasticsearch, Prometheus, Prophet" },
+                            { title: "Event Correlation & Noise Reduction", concept: "Grouping related alerts to reduce 'alert fatigue' and find the root cause.", techniques: "Rule-based systems, clustering (DBSCAN)"},
+                            { title: "Automated Root Cause Analysis (RCA)", concept: "Identifying the causal chain of events leading to an incident.", techniques: "Causal inference models, graph-based analysis" }
+                        ]
+                    },
+                    {
+                        phase: 3,
+                        title: "AIOps Platforms & Automation (3+ Months)",
+                        content: [
+                            { title: "Automated Remediation", concept: "Triggering automated actions in response to detected issues.", tools: "Ansible, Rundeck" },
+                            { title: "AIOps Platforms", concept: "Gaining familiarity with leading platforms to understand their capabilities.", platforms: "Splunk, Datadog, Dynatrace, Moogsoft" }
+                        ]
+                    }
+                ]
+            },
+            llmops: {
+                title: "LLMOps: Large Language Model Operations",
+                description: "LLMOps is a specialized subset of MLOps tailored to the unique challenges of developing, deploying, and maintaining applications built on Large Language Models.",
+                timeline: {
+                    labels: ["Phase 1: Foundations", "Phase 2: Core Toolchain", "Phase 3: Production"],
+                    minMonths: [1, 3, 3],
+                    maxMonths: [2, 4, 6]
+                },
+                phases: [
+                    {
+                        phase: 1,
+                        title: "Foundations (1-2 Months)",
+                        content: [
+                            { title: "Prerequisites", items: ["All MLOps foundations", "Deep Learning Framework (PyTorch or TensorFlow)", "NLP Fundamentals (Transformers, attention, embeddings)"] },
+                            { title: "Core LLM Concepts", items: ["Model Architectures (GPT, BERT, Llama)", "Prompt Engineering (zero-shot, few-shot, chain-of-thought)"] }
+                        ]
+                    },
+                    {
+                        phase: 2,
+                        title: "Core LLMOps Toolchain (3-4 Months)",
+                        content: [
+                            { title: "Application Frameworks", concept: "Simplifying chaining LLM calls, managing prompts, and connecting to external data.", tools: "LangChain, LlamaIndex, Semantic Kernel" },
+                            { title: "Prompt Management", concept: "Versioning, testing, and managing prompts in a central repository.", tools: "PromptLayer, Git-based systems" },
+                            { title: "Retrieval Augmented Generation (RAG)", concept: "Enhancing LLMs with external knowledge from a vector database.", tools: "Pinecone, Weaviate, ChromaDB" },
+                            { title: "Fine-tuning & Adaptation", concept: "Adapting a pre-trained LLM using custom data.", techniques: "Parameter-Efficient Fine-Tuning (PEFT) like LoRA", tools: "Hugging Face ecosystem (transformers, peft, trl)"}
+                        ]
+                    },
+                    {
+                        phase: 3,
+                        title: "Productionizing LLMs (3+ Months)",
+                        content: [
+                            { title: "Serving & Optimization", concept: "Deploying LLMs for high-throughput, low-latency inference.", tools: "TGI, vLLM, NVIDIA Triton" },
+                            { title: "Evaluation & Monitoring", concept: "Evaluating response quality and checking for hallucinations, toxicity, and bias.", techniques: "LLM-as-a-judge", tools: "Langfuse, TruEra, Arize AI" },
+                            { title: "Guardrails & Security", concept: "Implementing safeguards to control LLM output and prevent prompt injection.", tools: "NVIDIA NeMo Guardrails, Guardrails AI" },
+                            { title: "Cost Management", concept: "Implementing caching and usage monitoring to control API costs.", items: [] }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        let state = {
+            activeTab: 'mlops',
+            activePhase: 1
+        };
+
+        const contentArea = document.getElementById('content-area');
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        let timelineChart = null;
+
+        function renderContent() {
+            const data = roadmapData[state.activeTab];
+            state.activePhase = Math.min(state.activePhase, data.phases.length);
+
+            let phaseButtonsHTML = data.phases.map(p => `
+                <button data-phase="${p.phase}" class="phase-btn flex-1 px-4 py-2.5 text-sm font-semibold rounded-lg transition-all duration-300">
+                    Phase ${p.phase}
+                </button>
+            `).join('');
+            
+            let phaseContent = data.phases.find(p => p.phase === state.activePhase);
+            let contentCardsHTML = phaseContent.content.map(card => {
+                let itemsHTML = '';
+                if (card.items && card.items.length > 0) {
+                    itemsHTML = `<ul class="space-y-2 list-disc list-inside text-gray-600">${card.items.map(item => `<li>${item}</li>`).join('')}</ul>`;
+                }
+                
+                let detailsHTML = '';
+                if (card.concept) detailsHTML += `<p class="text-sm text-gray-500 mt-1 mb-2"><span class="font-semibold">Concept:</span> ${card.concept}</p>`;
+                if (card.techniques) detailsHTML += `<p class="text-sm text-gray-600"><span class="font-semibold">Techniques:</span> ${card.techniques}</p>`;
+                if (card.tools) detailsHTML += `<p class="text-sm text-gray-600"><span class="font-semibold">Tools:</span> ${card.tools}</p>`;
+                if (card.platforms) detailsHTML += `<p class="text-sm text-gray-600"><span class="font-semibold">Platforms:</span> ${card.platforms}</p>`;
+
+                return `
+                    <div class="content-card rounded-xl p-6 shadow-md">
+                        <h4 class="text-lg font-bold text-[#5E503F] mb-3">${card.title}</h4>
+                        ${itemsHTML}
+                        ${detailsHTML}
+                    </div>
+                `;
+            }).join('');
+
+            contentArea.innerHTML = `
+                <div id="${state.activeTab}-content" class="space-y-10">
+                    <section class="text-center">
+                        <h2 class="text-3xl font-bold text-gray-800">${data.title}</h2>
+                        <p class="mt-2 text-gray-600 max-w-2xl mx-auto">${data.description}</p>
+                    </section>
+
+                    <section>
+                         <h3 class="text-xl font-semibold text-center mb-4 text-gray-700">Estimated Learning Timeline</h3>
+                         <div class="chart-container">
+                            <canvas id="timeline-chart"></canvas>
+                         </div>
+                    </section>
+
+                    <section>
+                        <div class="sticky top-4 z-10 bg-[#FDFBF8]/80 backdrop-blur-sm py-3 mb-8">
+                            <h3 class="text-xl font-semibold text-center mb-4 text-gray-700">Select a Phase to Explore</h3>
+                            <div class="flex justify-center items-center gap-2 sm:gap-4 max-w-xl mx-auto p-1.5 bg-gray-200/70 rounded-xl">
+                                ${phaseButtonsHTML}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            ${contentCardsHTML}
+                        </div>
+                    </section>
+                </div>
+            `;
+            
+            updateUI();
+            createOrUpdateChart(data.timeline);
+        }
+        
+        function createOrUpdateChart(timelineData) {
+            const ctx = document.getElementById('timeline-chart').getContext('2d');
+            if(timelineChart) {
+                timelineChart.destroy();
+            }
+            timelineChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: timelineData.labels,
+                    datasets: [
+                        {
+                            label: 'Min Months',
+                            data: timelineData.minMonths,
+                            backgroundColor: '#D6CFC7',
+                            borderColor: '#C0B3A3',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Max Months',
+                            data: timelineData.maxMonths,
+                            backgroundColor: '#A59481',
+                            borderColor: '#8E7B68',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            stacked: false,
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Months'
+                            }
+                        },
+                        y: {
+                           stacked: false,
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.x !== null) {
+                                        label += context.parsed.x + ' months';
+                                    }
+                                    return label;
+                                }
+                            }
+                        },
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateUI() {
+            tabButtons.forEach(button => {
+                if (button.dataset.tab === state.activeTab) {
+                    button.classList.add('tab-active');
+                    button.classList.remove('tab-inactive');
+                } else {
+                    button.classList.add('tab-inactive');
+                    button.classList.remove('tab-active');
+                }
+            });
+
+            const phaseButtons = document.querySelectorAll('.phase-btn');
+            phaseButtons.forEach(button => {
+                if (parseInt(button.dataset.phase) === state.activePhase) {
+                    button.classList.add('phase-btn-active');
+                    button.classList.remove('phase-btn-inactive');
+                } else {
+                    button.classList.add('phase-btn-inactive');
+                    button.classList.remove('phase-btn-active');
+                }
+
+                button.addEventListener('click', () => {
+                    state.activePhase = parseInt(button.dataset.phase);
+                    renderContent();
+                });
+            });
+        }
+        
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                state.activeTab = button.dataset.tab;
+                state.activePhase = 1; 
+                renderContent();
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderContent();
+        });
+    </script>
+</body>
+</html>
